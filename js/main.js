@@ -143,63 +143,6 @@
     });
   });
 
-  /* ---------- Hero video: scroll-scrubbed playback (desktop only, respects reduced motion) ---------- */
-  var heroVideoBg = document.getElementById("hero-video-bg");
-  if (heroVideoBg) {
-    var isDesktopViewport = window.matchMedia("(min-width: 769px)").matches;
-    var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (isDesktopViewport && !prefersReducedMotion) {
-      var heroSection = document.querySelector(".hero-video");
-      var posterEl = document.getElementById("hero-video-poster");
-      var heroVideo = document.createElement("video");
-      heroVideo.className = "hero-video-el";
-      heroVideo.muted = true;
-      heroVideo.playsInline = true;
-      heroVideo.preload = "auto";
-      heroVideo.setAttribute("aria-hidden", "true");
-      if (posterEl) heroVideo.poster = posterEl.getAttribute("src");
-      heroVideo.innerHTML = '<source src="assets/videos/home-hero.mp4" type="video/mp4">';
-      heroVideoBg.appendChild(heroVideo);
-
-      var heroHeight = heroSection.offsetHeight;
-      var scrubTicking = false;
-
-      var updateScrubFrame = function () {
-        scrubTicking = false;
-        if (!heroVideo.duration) return;
-        var progress = heroHeight > 0 ? window.scrollY / heroHeight : 0;
-        progress = Math.min(Math.max(progress, 0), 1);
-        heroVideo.currentTime = progress * heroVideo.duration;
-      };
-
-      heroVideo.addEventListener("loadedmetadata", function () {
-        heroVideo.pause();
-        heroHeight = heroSection.offsetHeight;
-        updateScrubFrame();
-        /* Scroll position can still be settling (restoration, layout shift from
-           late-loading fonts/images) right after loadedmetadata fires, so re-sync
-           once more after things have had a moment to settle. */
-        window.setTimeout(updateScrubFrame, 300);
-      });
-
-      window.addEventListener("load", function () {
-        heroHeight = heroSection.offsetHeight;
-        updateScrubFrame();
-      });
-
-      window.addEventListener("scroll", function () {
-        if (!scrubTicking) {
-          window.requestAnimationFrame(updateScrubFrame);
-          scrubTicking = true;
-        }
-      }, { passive: true });
-
-      window.addEventListener("resize", function () {
-        heroHeight = heroSection.offsetHeight;
-      });
-    }
-  }
-
   /* ---------- Sticky header shadow on scroll ---------- */
   var header = document.querySelector(".site-header");
   if (header) {

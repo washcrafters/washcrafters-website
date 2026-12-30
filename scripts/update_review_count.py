@@ -80,6 +80,7 @@ def fmt_rating(r):
 BADGE_RE = re.compile(r"<strong>[\d.]+</strong> \(\d+ Google reviews\)")
 BASED_ON_RE = re.compile(r"<strong>[\d.]+</strong> out of 5 &mdash; based on \d+ Google reviews")
 READ_ALL_RE = re.compile(r"Read all \d+ reviews")
+FIVE_STAR_RE = re.compile(r"\d+\+ five-star reviews")
 REVIEW_STAT_RE = re.compile(
     r'(<div class="stat-number">)\d+\+(</div>\s*<div class="stat-label">Five-Star Reviews</div>)'
 )
@@ -107,6 +108,7 @@ def update_files(rating, count):
             f"<strong>{rating_str}</strong> out of 5 &mdash; based on {count} Google reviews", text
         )
         text = READ_ALL_RE.sub(f"Read all {count} reviews", text)
+        text = FIVE_STAR_RE.sub(f"{count}+ five-star reviews", text)
         text = REVIEW_STAT_RE.sub(rf"\g<1>{count}+\g<2>", text)
         text = RATING_STAT_RE.sub(rf"\g<1>{rating_str}\g<2>", text)
 
